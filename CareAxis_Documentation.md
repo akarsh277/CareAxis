@@ -1,17 +1,17 @@
-# MediQueue: Comprehensive Technical & Architectural Documentation
+# CareAxis: Comprehensive Technical & Architectural Documentation
 
 ## 1. Executive Summary
-MediQueue is an intelligent, high-performance Smart Hospital Management and Queue System. It transforms traditional First-Come-First-Serve (FCFS) triage into a dynamic, priority-based mechanism that optimizes patient wait times, intelligently distributes workload among doctors, and forecasts future resource bottlenecks for hospital administrators. 
+CareAxis is an intelligent, high-performance Smart Hospital Management and Queue System. It transforms traditional First-Come-First-Serve (FCFS) triage into a dynamic, priority-based mechanism that optimizes patient wait times, intelligently distributes workload among doctors, and forecasts future resource bottlenecks for hospital administrators. 
 
 Built on a robust Python FastAPI backend and a lightweight, zero-build vanilla web frontend, it seamlessly handles walk-in registrations, remote home bookings, clinical consultations, pharmaceutical dispensaries, and inpatient bed assignments.
 
 ---
 
 ## 2. Core Engine & Algorithms (Deep Dive)
-The true power of MediQueue lies in its automated logic running behind the scenes.
+The true power of CareAxis lies in its automated logic running behind the scenes.
 
 ### 2.1 Priority Scoring Algorithm
-MediQueue recalculates patient order continuously using a weighted formula. This ensures critical emergencies are immediately escalated without indefinitely postponing non-critical patients (starvation prevention).
+CareAxis recalculates patient order continuously using a weighted formula. This ensures critical emergencies are immediately escalated without indefinitely postponing non-critical patients (starvation prevention).
 
 **Formula**: `Score = (Emergency Value * 5) + Senior Value + (Wait Duration in Minutes / 10.0)`
 
@@ -38,7 +38,7 @@ When administrators trigger `/admin/auto-assign-doctor`, the system evaluates al
 
 ## 3. Database Architecture & Schema
 
-MediQueue utilizes SQLite managed via SQLAlchemy ORM, designed for fast transaction processing and relational integrity.
+CareAxis utilizes SQLite managed via SQLAlchemy ORM, designed for fast transaction processing and relational integrity.
 
 ### 3.1 Tables Overview
 *   **Users (`users`)**: Central authentication entity. Tracks `role` (patient, doctor, admin), `phone` (unique), and encrypted `password`.
@@ -126,7 +126,7 @@ The backend is strictly modularized across various FastAPI Routers.
 
 **Directory Structure**
 ```
-c:\projects\MediQueue
+c:\projects\CareAxis
 │
 ├── frontend/                     
 │   ├── admin.html                # High-level operations & analytics
@@ -151,8 +151,8 @@ c:\projects\MediQueue
 │   │   ├── admin.py, analytics.py, auth.py, doctor.py, patient.py, pharmacy.py
 │   └── uploads/                  # Local storage for Medical Reports
 │
-├── mediqueue.db                  # Auto-generated database
-└── MediQueue_Documentation.md    # This master document
+├── CareAxis.db                  # Auto-generated database
+└── CareAxis_Documentation.md    # This master document
 ```
 
 ---
@@ -160,7 +160,7 @@ c:\projects\MediQueue
 ## 6. How To Run The Project
 
 ### Step 1: Start the Backend Service
-1. Open a terminal and navigate to the backend folder: `cd c:\projects\MediQueue\backend`
+1. Open a terminal and navigate to the backend folder: `cd c:\projects\CareAxis\backend`
 2. Run the uvicorn development server: 
    ```bash
    uvicorn main:app --reload --port 8000
@@ -168,7 +168,7 @@ c:\projects\MediQueue
 *(The backend runs on `http://127.0.0.1:8000`. Interactive Swagger UI Docs are generated automatically at `http://127.0.0.1:8000/docs`)*
 
 ### Step 2: Serve the Frontend Portal
-1. Open a new terminal and navigate to the frontend directory: `cd c:\projects\MediQueue\frontend`
+1. Open a new terminal and navigate to the frontend directory: `cd c:\projects\CareAxis\frontend`
 2. Serve static files using Python's built-in HTTP server:
    ```bash
    python -m http.server 3000

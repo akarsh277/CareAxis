@@ -4,7 +4,8 @@ from datetime import datetime
 import sqlite3 as _sqlite3
 import os
 
-RAW_DB_URL = os.getenv("DATABASE_URL", "sqlite:///./mediqueue.db")
+_DEFAULT_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mediqueue.db")
+RAW_DB_URL = os.getenv("DATABASE_URL", f"sqlite:///{_DEFAULT_DB_PATH}")
 if RAW_DB_URL.startswith("postgres://"):
     DATABASE_URL = RAW_DB_URL.replace("postgres://", "postgresql://", 1)
 else:

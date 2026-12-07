@@ -55,6 +55,7 @@ def my_doctor_id(user_id: int, db: Session = Depends(get_db)):
         "doctor_id": doctor.id,
         "name": doctor.name,
         "department": doctor.department,
+        "is_available": doctor.is_available,
     }
 
 
@@ -412,11 +413,12 @@ def get_doctor_availability(doctor_id: int, db: Session = Depends(get_db)):
     return {"is_available": doc.is_available if doc else False}
 
 @protected_router.post("/doctor/{doctor_id}/toggle-availability")
-def toggle_doctor_availability(doctor_id: int, data: schemas.ToggleAvailabilityRequest, db: Session = Depends(get_db)):
+def toggle_doctor_availability(doctor_id: int, data: schemas.ToggleAvailabilityRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     doc = db.query(models.Doctor).filter(models.Doctor.id == doctor_id).first()
     if doc:
         doc.is_available = data.is_available
         db.commit()
+        background_tasks.add_task(manager.broadcast_all, {"type": "update"})
     return {"is_available": data.is_available}
 
 

@@ -270,7 +270,7 @@ if S3_BUCKET:
     )
 
 @router.post("/uploads/{visit_id}")
-def upload_report(visit_id: int, file: UploadFile = File(...), db: Session = Depends(get_db)):
+def upload_report(visit_id: int, background_tasks: BackgroundTasks, file: UploadFile = File(...), db: Session = Depends(get_db)):
     visit = db.query(models.PatientVisit).filter(models.PatientVisit.id == visit_id).first()
     if not visit:
         raise HTTPException(status_code=404, detail="Visit not found")
@@ -298,6 +298,7 @@ def upload_report(visit_id: int, file: UploadFile = File(...), db: Session = Dep
     db.commit()
     db.refresh(report)
 
+    background_tasks.add_task(manager.broadcast_all, {"type": "update"})
     return {"message": "Report uploaded successfully", "report_id": report.id}
 
 @router.post("/cancel/{visit_id}")

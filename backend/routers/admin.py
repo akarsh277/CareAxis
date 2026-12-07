@@ -60,7 +60,7 @@ def add_user(request: Request, data: schemas.AddUserRequest, db: Session = Depen
 
 @router.post("/addDoctor")
 @limiter.limit("10/minute")
-def add_doctor(request: Request, data: schemas.AddDoctorRequest, db: Session = Depends(get_db)):
+def add_doctor(request: Request, data: schemas.AddDoctorRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     
     existing_user = db.query(models.User).filter(models.User.phone == data.phone).first()
     if existing_user:
@@ -86,6 +86,7 @@ def add_doctor(request: Request, data: schemas.AddDoctorRequest, db: Session = D
     db.add(doctor)
     db.commit()
 
+    background_tasks.add_task(manager.broadcast_all, {"type": "update"})
     return {"message": "Doctor and login account created successfully"}
 
 
@@ -111,7 +112,7 @@ def ward_bed_summary(db: Session = Depends(get_db)):
         result.append({"id": w.id, "name": w.name, "free": free, "total": total})
     return result
 @router.post("/addBed")
-def add_bed(data: schemas.AddBedRequest, db: Session = Depends(get_db)):
+def add_bed(data: schemas.AddBedRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
 
     ward = db.query(models.Ward).filter(models.Ward.id == data.ward_id).first()
     if not ward:
@@ -131,6 +132,7 @@ def add_bed(data: schemas.AddBedRequest, db: Session = Depends(get_db)):
     db.add(bed)
     db.commit()
 
+    background_tasks.add_task(manager.broadcast_all, {"type": "update"})
     return {"message": f"Bed #{bed.bed_number} added successfully to {ward.name}"}
 
 
@@ -239,7 +241,7 @@ def admission_requests(db: Session = Depends(get_db)):
     }
 
 @router.post("/confirm-admission/{visit_id}")
-def confirm_admission(visit_id: int, data: schemas.ConfirmAdmissionRequest, db: Session = Depends(get_db)):
+def confirm_admission(visit_id: int, data: schemas.ConfirmAdmissionRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     patient = db.query(models.PatientVisit).filter(
         models.PatientVisit.id == visit_id, 
         models.PatientVisit.status == "admission_requested"
@@ -278,6 +280,7 @@ def confirm_admission(visit_id: int, data: schemas.ConfirmAdmissionRequest, db: 
     patient.suggested_bed = None # Clear suggestion
     
     db.commit()
+    background_tasks.add_task(manager.broadcast_all, {"type": "update"})
     return {"message": f"Patient admitted to Bed #{bed.bed_number} in {target_ward.name}"}
 
 # ---------------- WORKLOAD BALANCER ----------------
@@ -309,7 +312,7 @@ def get_least_busy_doctor(db: Session, today: str, dept: str = None):
     return least_busy
 
 @router.post("/auto-assign-doctor")
-def auto_assign_doctor(data: schemas.AutoAssignDoctorRequest, db: Session = Depends(get_db)):
+def auto_assign_doctor(data: schemas.AutoAssignDoctorRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     patient = db.query(models.PatientVisit).filter(models.PatientVisit.id == data.patient_id).first()
     
     if not patient:
@@ -336,7 +339,8 @@ def auto_assign_doctor(data: schemas.AutoAssignDoctorRequest, db: Session = Depe
         db.add(new_q)
         
     db.commit()
-    
+    background_tasks.add_task(manager.broadcast_all, {"type": "update"})
+
     return {
         "message": "Doctor automatically assigned",
         "assigned_doctor": f"Dr. {least_busy.name}",

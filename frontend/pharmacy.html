@@ -4,70 +4,140 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MediQueue — Pharmacy System</title>
-  <meta name="description" content="Hospital pharmacy prescription management.">
-  <link rel="stylesheet" href="style.css?v=3">
+  <title>MediQueue — Pharmacy Dispensing Desk</title>
+  <meta name="description" content="Hospital pharmacy prescription lookup and dispensing portal.">
+  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="manifest" href="manifest.json">
   <style>
     .pharmacy-wrap {
-      max-width: 800px;
+      max-width: 900px;
       margin: 0 auto;
-      padding: 2rem 1rem;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .pharmacy-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
     }
 
     .search-card {
-      background: var(--clr-glass);
-      border: 1px solid var(--clr-border);
-      border-radius: var(--radius-lg);
-      padding: 2rem;
-      margin-bottom: 2rem;
-      text-align: center;
+      margin-bottom: 1.5rem;
     }
 
-    .search-input-group {
+    .search-controls {
       display: flex;
-      gap: 1rem;
-      max-width: 400px;
-      margin: 1.5rem auto 0;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 1rem;
     }
 
-    .search-input-group .form-input {
+    .search-input-wrap {
+      display: flex;
+      gap: 0.55rem;
       flex: 1;
-      font-size: 1.2rem;
-      text-align: center;
-      padding: 0.8rem;
+      min-width: 240px;
+    }
+
+    .search-input-wrap .form-input {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-tab {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.4rem 0.85rem;
+      min-height: 36px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--txt-secondary);
+      cursor: pointer;
+    }
+
+    .filter-tab:hover {
+      background: var(--bg-subtle);
+      color: var(--txt-main);
+    }
+
+    .filter-tab.active {
+      background: var(--brand-tint);
+      border-color: #C3D9D5;
+      color: var(--brand);
     }
 
     .prescription-card {
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid var(--clr-border);
-      border-radius: var(--radius-md);
-      padding: 1.5rem;
-      margin-bottom: 1.5rem;
-      animation: fadeUp 0.3s ease;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .prescription-card.has-pending {
+      border-left: 4px solid var(--status-warn);
     }
 
     .p-header {
       display: flex;
       justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
       margin-bottom: 1rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      padding-bottom: 0.8rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
     }
 
     .p-patient-name {
-      font-size: 1.2rem;
+      font-size: 1.1rem;
       font-weight: 700;
-      color: var(--clr-primary);
+      color: var(--txt-main);
     }
 
     .med-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 1rem;
-      background: rgba(0, 0, 0, 0.2);
-      border-radius: var(--radius-sm);
-      margin-bottom: 0.5rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      margin-bottom: 0.55rem;
+      background: var(--bg-surface);
+    }
+
+    .med-row.is-pending {
+      background: #FFFDF8;
+      border-color: #E5CDAA;
+    }
+
+    .med-row.is-dispensed {
+      background: var(--bg-subtle);
+      opacity: 0.85;
     }
 
     .med-details {
@@ -77,229 +147,292 @@
     }
 
     .med-name {
-      font-weight: 600;
-      font-size: 1.1rem;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--txt-main);
     }
 
     .med-inst {
       font-size: 0.85rem;
-      color: var(--txt-300);
-    }
-
-    .status-badge {
-      display: inline-block;
-      padding: 0.3rem 0.6rem;
-      border-radius: 100px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
-    .status-dispensed {
-      background: rgba(0, 212, 170, 0.15);
-      color: #00d4aa;
-      border: 1px solid rgba(0, 212, 170, 0.3);
-    }
-
-    .status-pending {
-      background: rgba(255, 190, 50, 0.15);
-      color: #ffc83d;
-      border: 1px solid rgba(255, 190, 50, 0.3);
+      color: var(--txt-secondary);
     }
   </style>
-  <link rel="manifest" href="manifest.json">
 </head>
 
 <body>
-  <div class="bg-mesh"></div>
+  <a href="#main-content" class="skip-link">Skip to prescription lookup</a>
   <div id="toast-container"></div>
 
   <div class="pharmacy-wrap">
-    <div class="brand" style="justify-content:center; margin-bottom: 2rem;">
-      <span>Medi<span class="hl">Queue</span> Pharmacy</span>
-    </div>
-
-    <div class="search-card">
-      <h2 style="font-size: 1.8rem; margin-bottom: 0.5rem;">Dispense Prescriptions</h2>
-      <p class="sub">Enter today's patient token number to retrieve digital prescriptions.</p>
-
-      <form id="search-form" class="search-input-group">
-        <input type="number" id="token-input" class="form-input" placeholder="Token #" required min="1">
-        <button type="submit" class="btn btn-primary" id="search-btn">Search</button>
-      </form>
-      
-      <div style="margin-top: 1.5rem; text-align: center;">
-        <span style="color: var(--txt-300); font-size: 0.9rem; margin-right: 0.5rem;">Or</span>
-        <button type="button" class="btn btn-ghost" id="view-all-btn" style="border: 1px dashed rgba(255,255,255,0.2);">
-          View All Today's Prescriptions
-        </button>
+    <header class="pharmacy-topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        </div>
+        <span>Medi<span class="hl">Queue</span> Pharmacy</span>
       </div>
-    </div>
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <a href="login.html" class="btn btn-ghost btn-sm" id="portal-link">Staff Sign In</a>
+      </div>
+    </header>
 
-    <div id="results-container">
-      <div style="text-align:center; color:var(--txt-300); padding: 2rem;">Enter a token number above to search.</div>
-    </div>
+    <main id="main-content">
+      <section class="card search-card" aria-labelledby="pharmacy-title">
+        <h1 id="pharmacy-title" style="font-size:1.35rem;">Prescription Lookup &amp; Dispensing</h1>
+        <p class="sub" style="margin-top:0.25rem;">Search by patient token number or review all prescriptions issued today.</p>
 
+        <form id="search-form" class="search-controls" novalidate>
+          <div class="search-input-wrap">
+            <label for="token-input" class="skip-link">Patient Token Number</label>
+            <input type="number" id="token-input" class="form-input" placeholder="Enter Token # (e.g., 12)" min="1">
+            <button type="submit" class="btn btn-primary" id="search-btn">Search Token</button>
+          </div>
+          <button type="button" class="btn btn-secondary" id="view-all-btn">View All Today</button>
+        </form>
+      </section>
+
+      <div class="filter-pills" id="filter-bar" style="display:none;">
+        <div class="pill-group" role="group" aria-label="Filter prescriptions by status">
+          <button type="button" class="filter-tab active" data-filter="all" onclick="setStatusFilter('all', this)">All</button>
+          <button type="button" class="filter-tab" data-filter="pending" onclick="setStatusFilter('pending', this)">Pending Dispense</button>
+          <button type="button" class="filter-tab" data-filter="dispensed" onclick="setStatusFilter('dispensed', this)">Dispensed</button>
+        </div>
+        <div class="sub" id="results-summary" style="font-size:0.84rem; font-weight:600;"></div>
+      </div>
+
+      <div id="results-container" aria-live="polite">
+        <div class="card loading-state">Loading today's prescriptions…</div>
+      </div>
+    </main>
   </div>
 
   <script src="config.js"></script>
-  <script src="script.js?v=4"></script>
+  <script src="script.js?v=5"></script>
   <script>
-    async function performSearch(token) {
-      if (!token) return;
-      const btn = document.getElementById('search-btn');
+    let _currentVisits = [];
+    let _statusFilter = 'all';
+    let _lastMode = 'today'; // 'today' | 'search'
+
+    const { token } = getSession();
+    if (token) {
+      const link = document.getElementById('portal-link');
+      link.textContent = 'Sign Out';
+      link.href = '#';
+      link.onclick = (e) => { e.preventDefault(); logout(); };
+    }
+
+    function setStatusFilter(filter, btnEl) {
+      _statusFilter = filter;
+      document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderResults();
+    }
+
+    function renderResults() {
       const container = document.getElementById('results-container');
+      const filterBar = document.getElementById('filter-bar');
+      const summaryEl = document.getElementById('results-summary');
 
-      setLoading(btn, true);
-      try {
-        const res = await api(`/pharmacy/search/${token}`);
+      if (!_currentVisits || _currentVisits.length === 0) {
+        filterBar.style.display = 'none';
+        container.innerHTML = `
+          <div class="card empty-state">
+            <div class="empty-state-title">No prescriptions found</div>
+            <p>${_lastMode === 'search' ? 'No prescriptions matched that token number today.' : 'No prescriptions have been issued yet today.'}</p>
+          </div>`;
+        return;
+      }
 
-        if (!res.data || res.data.length === 0) {
-          container.innerHTML = `<div class="empty-state"><div class="empty-icon"></div><div>No prescriptions found for token #${token} today.</div></div>`;
-          return;
+      filterBar.style.display = 'flex';
+
+      let totalPending = 0;
+      let totalDispensed = 0;
+      _currentVisits.forEach(v => {
+        (v.prescriptions || []).forEach(p => {
+          if (p.is_dispensed) totalDispensed += 1;
+          else totalPending += 1;
+        });
+      });
+
+      summaryEl.textContent = `${totalPending} pending · ${totalDispensed} dispensed`;
+
+      const filteredVisits = _currentVisits.filter(visit => {
+        const meds = visit.prescriptions || [];
+        if (_statusFilter === 'pending') return meds.some(m => !m.is_dispensed);
+        if (_statusFilter === 'dispensed') return meds.length > 0 && meds.every(m => m.is_dispensed);
+        return true;
+      });
+
+      if (!filteredVisits.length) {
+        container.innerHTML = `
+          <div class="card empty-state">
+            <div class="empty-state-title">No matching prescriptions</div>
+            <p>Try switching the status filter or searching a different token number.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filteredVisits.map(visit => {
+        const displayToken = visit.token_number || '?';
+        const meds = (visit.prescriptions || []).filter(p => {
+          if (_statusFilter === 'pending') return !p.is_dispensed;
+          if (_statusFilter === 'dispensed') return Boolean(p.is_dispensed);
+          return true;
+        });
+
+        const visitHasPending = (visit.prescriptions || []).some(p => !p.is_dispensed);
+        const visitAllDispensed = (visit.prescriptions || []).length > 0 && !visitHasPending;
+
+        let visitStatusBadge = '';
+        if (visitHasPending) {
+          visitStatusBadge = '<span class="badge badge-warn"><span class="status-dot" aria-hidden="true"></span><span>Pending Pickup</span></span>';
+        } else if (visitAllDispensed) {
+          visitStatusBadge = '<span class="badge badge-success"><span class="status-dot" aria-hidden="true"></span><span>All Dispensed</span></span>';
+        } else {
+          visitStatusBadge = '<span class="badge badge-muted">No Medications</span>';
         }
 
-        container.innerHTML = res.data.map(visit => {
-          const displayToken = visit.token_number || token || '?';
-          let presHTML = visit.prescriptions.map(p => {
-            let btnHtml = p.is_dispensed ?
-              `<span class="status-badge status-dispensed">Dispensed</span>` :
-              `<button type="button" class="btn btn-accent btn-sm" onclick="markDispensed(${p.id}, ${displayToken})">Mark Dispensed</button>`;
+        const presHTML = meds.length
+          ? meds.map(p => {
+              const rowClass = p.is_dispensed ? 'med-row is-dispensed' : 'med-row is-pending';
+              const actionHtml = p.is_dispensed
+                ? `<span class="badge badge-success"><span class="status-dot" aria-hidden="true"></span><span>Dispensed</span></span>`
+                : `<div style="display:flex; align-items:center; gap:0.5rem;">
+                     <span class="badge badge-warn">Pending</span>
+                     <button type="button" class="btn btn-primary btn-sm"
+                       onclick="markDispensed(${p.id}, '${escapeHtml(p.medicine_name)}', '${escapeHtml(visit.patient_name)}', ${displayToken}, this)">
+                       Dispense
+                     </button>
+                   </div>`;
 
-            return `
-          <div class="med-row fade-in">
-            <div class="med-details">
-              <span class="med-name">${p.medicine_name}</span>
-              ${(p.dosage || p.duration) ? `<span class="med-inst">${p.dosage ? p.dosage : ''} ${p.duration ? 'for ' + p.duration : ''}</span>` : ''}
-              ${p.notes ? `<span class="med-inst" style="font-style:italic">Note: ${p.notes}</span>` : ''}
-            </div>
-            <div>${btnHtml}</div>
-          </div>`;
-          }).join('');
-          
-          if (!presHTML) {
-            presHTML = '<div class="sub" style="padding: 1rem; text-align: center; font-style: italic;">No specific medicines prescribed.</div>';
-          }
+              return `
+                <div class="${rowClass}">
+                  <div class="med-details">
+                    <span class="med-name">${escapeHtml(p.medicine_name)}</span>
+                    ${(p.dosage || p.duration) ? `<span class="med-inst">${escapeHtml(p.dosage || '')}${p.dosage && p.duration ? ' · ' : ''}${p.duration ? 'Duration: ' + escapeHtml(p.duration) : ''}</span>` : ''}
+                    ${p.notes ? `<span class="med-inst">Note: ${escapeHtml(p.notes)}</span>` : ''}
+                  </div>
+                  <div>${actionHtml}</div>
+                </div>`;
+            }).join('')
+          : '<div class="sub" style="padding:0.75rem 0; font-style:italic;">No medications prescribed for this consultation.</div>';
 
-          return `
-        <div class="prescription-card">
-          <div class="p-header">
-            <div>
-              <div class="p-patient-name">${visit.patient_name}</div>
-              <div class="sub">Token #${displayToken}</div>
+        return `
+          <article class="prescription-card ${visitHasPending ? 'has-pending' : ''}">
+            <div class="p-header">
+              <div>
+                <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+                  <span class="badge badge-primary">Token #${escapeHtml(displayToken)}</span>
+                  <h2 class="p-patient-name">${escapeHtml(visit.patient_name)}</h2>
+                  ${visitStatusBadge}
+                </div>
+                <div class="sub" style="font-size:0.84rem; margin-top:0.25rem;">
+                  Prescribed by ${escapeHtml(visit.doctor_name)}
+                </div>
+              </div>
             </div>
-            <div style="text-align:right;">
-              <div style="color:var(--txt-200)">${visit.doctor_name}</div>
-            </div>
-          </div>
-          <div>${presHTML}</div>
-        </div>`;
-        }).join('');
+            <div>${presHTML}</div>
+          </article>`;
+      }).join('');
+    }
 
+    async function performSearch(tokenNum, silent = false) {
+      if (!tokenNum || parseInt(tokenNum, 10) <= 0) {
+        if (!silent) showToast('Enter a valid token number.', 'warn');
+        return;
+      }
+      const btn = document.getElementById('search-btn');
+      const container = document.getElementById('results-container');
+      _lastMode = 'search';
+
+      if (!silent) {
+        setLoading(btn, true);
+        container.innerHTML = '<div class="card loading-state">Searching prescriptions…</div>';
+      }
+      try {
+        const res = await api(`/pharmacy/search/${encodeURIComponent(tokenNum)}`);
+        _currentVisits = res.data || [];
+        renderResults();
       } catch (err) {
-        if (err.status === 404 || err.message.includes('404')) {
-          container.innerHTML = `<div class="empty-state"><div class="empty-icon"></div><div>Visit not found for token #${token} today.</div></div>`;
-        } else {
+        if (err.status === 404) {
+          _currentVisits = [];
+          renderResults();
+        } else if (!silent) {
+          container.innerHTML = `<div class="card error-state"><p>${escapeHtml(err.message || 'Search failed.')}</p></div>`;
           showToast(err.message, 'error');
         }
       } finally {
-        setLoading(btn, false);
+        if (!silent) setLoading(btn, false);
       }
     }
 
-    async function performViewAll() {
+    async function performViewAll(silent = false) {
       const btn = document.getElementById('view-all-btn');
       const container = document.getElementById('results-container');
-      
-      // Clear token input so search knows we are in 'view all' mode
-      document.getElementById('token-input').value = '';
+      if (!silent) document.getElementById('token-input').value = '';
+      _lastMode = 'today';
 
-      setLoading(btn, true);
+      if (!silent) setLoading(btn, true);
       try {
-        const res = await api(`/pharmacy/today`);
-
-        if (!res.data || res.data.length === 0) {
-          container.innerHTML = `<div class="empty-state"><div class="empty-icon"></div><div>No prescriptions found for today.</div></div>`;
-          return;
-        }
-
-        container.innerHTML = res.data.map(visit => {
-          const displayToken = visit.token_number || '?';
-          let presHTML = visit.prescriptions.map(p => {
-            let btnHtml = p.is_dispensed ?
-              `<span class="status-badge status-dispensed">Dispensed</span>` :
-              `<button type="button" class="btn btn-accent btn-sm" onclick="markDispensed(${p.id}, ${displayToken})">Mark Dispensed</button>`;
-
-            return `
-          <div class="med-row fade-in">
-            <div class="med-details">
-              <span class="med-name">${p.medicine_name}</span>
-              ${(p.dosage || p.duration) ? `<span class="med-inst">${p.dosage ? p.dosage : ''} ${p.duration ? 'for ' + p.duration : ''}</span>` : ''}
-              ${p.notes ? `<span class="med-inst" style="font-style:italic">Note: ${p.notes}</span>` : ''}
-            </div>
-            <div>${btnHtml}</div>
-          </div>`;
-          }).join('');
-          
-          if (!presHTML) {
-            presHTML = '<div class="sub" style="padding: 1rem; text-align: center; font-style: italic;">No specific medicines prescribed.</div>';
-          }
-
-          return `
-        <div class="prescription-card">
-          <div class="p-header">
-            <div>
-              <div class="p-patient-name">${visit.patient_name}</div>
-              <div class="sub">Token #${displayToken}</div>
-            </div>
-            <div style="text-align:right;">
-              <div style="color:var(--txt-200)">${visit.doctor_name}</div>
-            </div>
-          </div>
-          <div>${presHTML}</div>
-        </div>`;
-        }).join('');
-
+        const res = await api('/pharmacy/today');
+        _currentVisits = res.data || [];
+        renderResults();
       } catch (err) {
-        showToast(err.message, 'error');
+        if (!silent) {
+          container.innerHTML = `<div class="card error-state"><p>${escapeHtml(err.message || 'Unable to load prescriptions.')}</p></div>`;
+          showToast(err.message, 'error');
+        }
       } finally {
-        setLoading(btn, false);
+        if (!silent) setLoading(btn, false);
       }
     }
 
     document.getElementById('search-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const token = document.getElementById('token-input').value;
-      performSearch(token);
+      performSearch(document.getElementById('token-input').value.trim());
     });
 
-    async function markDispensed(prescriptionId, tokenNumber) {
+    async function markDispensed(prescriptionId, medName, patientName, tokenNumber, btn) {
+      const confirmed = await showConfirm(
+        `Confirm dispensing ${medName} for ${patientName} (Token #${tokenNumber})?`,
+        'Confirm Dispense',
+        { confirmText: 'Mark as Dispensed', variant: 'primary' }
+      );
+      if (!confirmed) return;
+
+      setLoading(btn, true);
       try {
         await api(`/pharmacy/dispense/${prescriptionId}`, 'POST');
-        showToast('Medicine marked as dispensed!', 'success');
-        
-        // Re-fetch the current view state directly without reloading the page or losing the token input value
-        const currentSearchToken = document.getElementById('token-input').value;
+        showToast(`${medName} marked as dispensed.`, 'success');
+        const currentSearchToken = document.getElementById('token-input').value.trim();
         if (currentSearchToken) {
-           await performSearch(currentSearchToken);
+          await performSearch(currentSearchToken);
         } else {
-           await performViewAll();
+          await performViewAll();
         }
       } catch (err) {
         showToast(err.message, 'error');
+        setLoading(btn, false);
       }
     }
-    
-    document.getElementById('view-all-btn').addEventListener('click', performViewAll);
+
+    document.getElementById('view-all-btn').addEventListener('click', () => performViewAll(false));
+
+    const schedulePharmacyRefresh = createRefreshScheduler(async () => {
+      const t = document.getElementById('token-input').value.trim();
+      if (t) await performSearch(t, true);
+      else await performViewAll(true);
+    });
+
+    // Load today's prescriptions immediately for quick desk access
+    performViewAll(false);
+    window.addEventListener('mq-update', () => schedulePharmacyRefresh(false));
   </script>
 
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').then(reg => {
-          console.log('SW registered!', reg.scope);
-        }).catch(err => {
-          console.log('SW registration failed: ', err);
-        });
+        navigator.serviceWorker.register('sw.js').catch(() => {});
       });
     }
   </script>

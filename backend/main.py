@@ -74,12 +74,21 @@ def _startup_db_seed():
             models.User.username == "demo_admin"
         ).first()
         if not demo_admin_exists:
+            demo_phone = "9999999900"
+            if db.query(models.User).filter(models.User.phone == demo_phone).first():
+                demo_phone = "9999999901"
             db.add(models.User(
                 username="demo_admin",
-                phone="9999999999",
+                phone=demo_phone,
                 password=pwd_context.hash("demoadmin123"),
                 role="admin",
             ))
+        else:
+            if demo_admin_exists.role != "admin":
+                demo_admin_exists.role = "admin"
+            if demo_admin_exists.password and not demo_admin_exists.password.startswith(("$pbkdf2", "$2b$", "$2a$")):
+                demo_admin_exists.password = pwd_context.hash(demo_admin_exists.password)
+        db.commit()
             
         # 4. Seed Wards
         ward_names = ["ICU", "General Ward", "Normal Ward"]
@@ -198,17 +207,13 @@ async def websocket_endpoint(websocket: WebSocket, token: str = Query(None)):
     if not token:
         await websocket.close(code=1008)
         return
-    if token == 'display':
-        role = 'display'
-        user_id = 0
-    else:
-        try:
-            payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-            user_id = int(payload.get("sub"))
-            role = payload.get("role")
-        except jwt.PyJWTError:
-            await websocket.close(code=1008)
-            return
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        user_id = int(payload.get("sub"))
+        role = payload.get("role")
+    except jwt.PyJWTError:
+        await websocket.close(code=1008)
+        return
 
     await manager.connect(websocket, role, user_id)
     try:

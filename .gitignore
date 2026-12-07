@@ -7,3 +7,15 @@ __pycache__/
 .pytest_cache/
 mediqueue.db
 .DS_Store
+.agent/
+.agents/
+.gemini/
+.gsd/
+.vscode/
+adapters/
+GSD-STYLE.md
+PROJECT_RULES.md
+VERSION
+model_capabilities.yaml
+scripts/
+backend/uploads/

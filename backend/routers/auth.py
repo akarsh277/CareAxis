@@ -65,8 +65,10 @@ def register_patient(request: Request, data: schemas.PatientRegisterRequest, db:
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
+    access_token = create_access_token(data={"sub": str(new_user.id), "role": new_user.role})
     return {
         "message": "Registration successful",
         "user_id": new_user.id,
-        "role": new_user.role
+        "role": new_user.role,
+        "access_token": access_token
     }

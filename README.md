@@ -86,4 +86,4 @@ python -m http.server 3000
 > *   **Patient Portal**: `http://localhost:3000/patient_dashboard.html`
 
 ## 📚 Documentation
-For an in-depth understanding of the algorithms, database schema, and detailed API documentation, please refer to the [MediQueue Documentation](MediQueue_Documentation.md).
+For an in-depth understanding of the algorithms, database schema, and detailed API documentation, please refer to the [CareAxis Documentation](MediQueue_Documentation.md).

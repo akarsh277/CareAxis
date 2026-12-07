@@ -11,6 +11,26 @@ if RAW_DB_URL.startswith("postgres://"):
 else:
     DATABASE_URL = RAW_DB_URL
 
+
+def _normalize_pg_driver(url: str) -> str:
+    if not url.startswith("postgresql"):
+        return url
+    try:
+        import importlib.util
+        has_psycopg = importlib.util.find_spec("psycopg") is not None
+        has_psycopg2 = importlib.util.find_spec("psycopg2") is not None
+    except Exception:
+        return url
+
+    if url.startswith("postgresql://") and not has_psycopg2 and has_psycopg:
+        return url.replace("postgresql://", "postgresql+psycopg://", 1)
+    if url.startswith("postgresql+psycopg://") and not has_psycopg and has_psycopg2:
+        return url.replace("postgresql+psycopg://", "postgresql+psycopg2://", 1)
+    return url
+
+
+DATABASE_URL = _normalize_pg_driver(DATABASE_URL)
+
 IS_SQLITE = DATABASE_URL.startswith("sqlite")
 
 # ── Patch SQLite timestamp converter ─────────────────────────

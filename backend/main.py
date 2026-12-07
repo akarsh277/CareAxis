@@ -54,7 +54,9 @@ def _startup_db_seed():
         # 3. Seed default admin if none exists
         from passlib.context import CryptContext
         pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
-        
+        admin_password_env = os.environ.get("ADMIN_PASSWORD")
+        default_admin_hash = "$pbkdf2-sha256$29000$ec9ZK6V0zjmH8L5X6n2v9Q$MGSzwAhGEE0v4WdN6ljfeKDxb/e3Ff4jasgx.PXiXRw"
+
         admin_exists = db.query(models.User).filter(
             models.User.username == "admin"
         ).first()
@@ -62,13 +64,17 @@ def _startup_db_seed():
             db.add(models.User(
                 username="admin",
                 phone="0000000000",
-                password=pwd_context.hash("admin123"),
+                password=pwd_context.hash(admin_password_env) if admin_password_env else default_admin_hash,
                 role="admin",
             ))
         else:
-            # If the admin was already created but the password isn't hashed, fix it
-            if admin_exists.password and not admin_exists.password.startswith(("$pbkdf2", "$2b$", "$2a$")):
+            if admin_password_env:
+                admin_exists.password = pwd_context.hash(admin_password_env)
+            elif admin_exists.password and not admin_exists.password.startswith(("$pbkdf2", "$2b$", "$2a$")):
                 admin_exists.password = pwd_context.hash(admin_exists.password)
+            elif admin_exists.password and pwd_context.verify("admin123", admin_exists.password):
+                # Rotate legacy default password to updated admin hash
+                admin_exists.password = default_admin_hash
             
         demo_admin_exists = db.query(models.User).filter(
             models.User.username == "demo_admin"

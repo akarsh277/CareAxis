@@ -501,6 +501,9 @@
             <h1 class="page-title" id="title-messages">Team Messages</h1>
             <p class="page-sub">Direct coordination between reception and clinic doctors</p>
           </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-danger-outline btn-sm" id="clear-msgs-btn" onclick="clearAllMessages(this)">Clear All Messages</button>
+          </div>
         </div>
 
         <div class="card" style="max-width:740px;">
@@ -1263,7 +1266,10 @@
           return `
             <div class="msg-bubble ${cls}">
               <div>${escapeHtml(m.message)}</div>
-              <div class="msg-meta">${escapeHtml(who)} · ${escapeHtml(relativeTime(m.timestamp))}</div>
+              <div class="msg-meta" style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
+                <span>${escapeHtml(who)} · ${escapeHtml(relativeTime(m.timestamp))}</span>
+                <button type="button" class="btn btn-ghost btn-sm" style="min-height:24px; padding:0.1rem 0.45rem; font-size:0.7rem; color:var(--status-danger);" onclick="deleteSingleMessage(${m.id}, this)">Delete</button>
+              </div>
             </div>`;
         }).join('');
 
@@ -1301,6 +1307,40 @@
         await loadMessages();
       } catch (err) {
         showToast('Failed to send message: ' + err.message, 'error');
+      } finally {
+        setLoading(btn, false);
+      }
+    }
+
+    async function deleteSingleMessage(messageId, btn) {
+      setLoading(btn, true);
+      try {
+        await api(`/messages/${messageId}`, 'DELETE');
+        showToast('Message deleted.', 'success');
+        await loadMessages();
+      } catch (err) {
+        showToast(err.message || 'Unable to delete message.', 'error');
+        setLoading(btn, false);
+      }
+    }
+
+    async function clearAllMessages(btn) {
+      const confirmed = await showConfirm(
+        'Delete all messages in the team thread? This cannot be undone.',
+        'Clear All Messages',
+        { confirmText: 'Clear All', variant: 'danger' }
+      );
+      if (!confirmed) return;
+
+      setLoading(btn, true);
+      try {
+        await api('/messages', 'DELETE');
+        _currentMaxMsgId = 0;
+        lastMsgId = 0;
+        showToast('All team messages cleared.', 'success');
+        await loadMessages();
+      } catch (err) {
+        showToast(err.message || 'Unable to clear messages.', 'error');
       } finally {
         setLoading(btn, false);
       }

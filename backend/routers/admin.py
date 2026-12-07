@@ -346,3 +346,24 @@ def auto_assign_doctor(data: schemas.AutoAssignDoctorRequest, background_tasks: 
         "assigned_doctor": f"Dr. {least_busy.name}",
         "doctor_id": least_busy.id
     }
+
+
+# ---------------- MESSAGES MANAGEMENT ----------------
+
+@router.delete("/messages")
+def clear_all_messages(background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+    deleted = db.query(models.Message).delete()
+    db.commit()
+    background_tasks.add_task(manager.broadcast_all, {"type": "update"})
+    return {"message": f"Cleared {deleted} message(s)", "deleted": deleted}
+
+
+@router.delete("/messages/{message_id}")
+def delete_message(message_id: int, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+    msg = db.query(models.Message).filter(models.Message.id == message_id).first()
+    if not msg:
+        raise HTTPException(status_code=404, detail="Message not found")
+    db.delete(msg)
+    db.commit()
+    background_tasks.add_task(manager.broadcast_all, {"type": "update"})
+    return {"message": "Message deleted"}

@@ -1,4 +1,4 @@
-const CACHE_NAME = "mediqueue-v1";
+const CACHE_NAME = "careaxis-v1";
 
 self.addEventListener("install", (event) => {
     self.skipWaiting();

@@ -4,8 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MediQueue — Patient Registration</title>
+  <title>CareAxis — Patient Registration</title>
   <meta name="description" content="Register a new patient account to book consultations and track queue status.">
+  <link rel="icon" type="image/jpeg" href="ca.jpg">
   <link rel="stylesheet" href="style.css?v=5">
   <link rel="manifest" href="manifest.json">
   <style>
@@ -95,7 +96,7 @@
               <path d="M12 5v14"/><path d="M5 12h14"/>
             </svg>
           </div>
-          <span>Medi<span class="hl">Queue</span></span>
+          <span>Care<span class="hl">Axis</span></span>
         </div>
         <h1>Create Patient Account</h1>
         <p class="sub" id="page-subtitle">Enter your details to register for online booking</p>
@@ -296,7 +297,7 @@
         const res = await api('/register/patient', 'POST', { username, phone, password, age });
         if (res.access_token) {
           setSession(res.user_id, res.role, res.access_token);
-          flashToast('Account created. Welcome to MediQueue.', 'success');
+          flashToast('Account created. Welcome to CareAxis.', 'success');
           window.location.href = 'patient_dashboard.html';
         } else {
           flashToast('Account created. Please sign in to continue.', 'success');

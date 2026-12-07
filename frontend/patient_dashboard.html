@@ -4,8 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MediQueue — Patient Portal</title>
+  <title>CareAxis — Patient Portal</title>
   <meta name="description" content="Book appointments, track your live queue position, and view prescriptions.">
+  <link rel="icon" type="image/jpeg" href="ca.jpg">
   <link rel="stylesheet" href="style.css?v=5">
   <link rel="manifest" href="manifest.json">
   <style>
@@ -197,7 +198,7 @@
         <div class="brand-mark" aria-hidden="true">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
         </div>
-        <span>Medi<span class="hl">Queue</span></span>
+        <span>Care<span class="hl">Axis</span></span>
       </div>
       <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
         <span id="patient-name-header" style="font-weight:600; color:var(--txt-main);">Loading…</span>
@@ -350,7 +351,7 @@
       const banner = document.getElementById('offline-banner');
       const text = document.getElementById('offline-banner-text');
       if (isOffline) {
-        text.textContent = msg || 'Unable to reach MediQueue servers. Check your connection and retry.';
+        text.textContent = msg || 'Unable to reach CareAxis servers. Check your connection and retry.';
         banner.style.display = 'flex';
       } else {
         banner.style.display = 'none';

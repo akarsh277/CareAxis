@@ -192,13 +192,13 @@ app.mount("/uploads", StaticFiles(directory=uploads_dir), name="uploads")
 
 @app.get("/")
 def read_root():
-    return {"message": "MediQueue Backend Running"}
+    return {"message": "CareAxis Backend Running"}
 
 @app.get("/health")
 def health_check():
     return {
         "status": "ok",
-        "service": "MediQueue Backend",
+        "service": "CareAxis Backend",
         "version": "1.0"
     }
 

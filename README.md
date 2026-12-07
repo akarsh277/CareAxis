@@ -1,6 +1,6 @@
 <div align="center">
   
-# MediQueue
+# CareAxis
 
 **Intelligent Smart Hospital Management & Priority-Based Queue System**
 
@@ -13,7 +13,7 @@
 
 ## 📖 Overview
 
-**MediQueue** transforms traditional First-Come-First-Serve (FCFS) triage into a dynamic, priority-based mechanism that optimizes patient wait times, intelligently distributes workload among doctors, and forecasts future resource bottlenecks for hospital administrators.
+**CareAxis** transforms traditional First-Come-First-Serve (FCFS) triage into a dynamic, priority-based mechanism that optimizes patient wait times, intelligently distributes workload among doctors, and forecasts future resource bottlenecks for hospital administrators.
 
 Built on a robust Python FastAPI backend and a lightweight, zero-build vanilla web frontend (PWA), it seamlessly handles walk-in registrations, remote home bookings, clinical consultations, pharmaceutical dispensaries, and inpatient bed assignments.
 
@@ -41,7 +41,7 @@ Built on a robust Python FastAPI backend and a lightweight, zero-build vanilla w
 
 ## 🚀 Installation & Setup
 
-Follow these steps to run MediQueue locally:
+Follow these steps to run CareAxis locally:
 
 ### 1. Clone the Repository
 ```bash

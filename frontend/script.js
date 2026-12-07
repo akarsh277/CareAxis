@@ -1,5 +1,5 @@
 /* ============================================================
-   MediQueue — Shared JavaScript Utilities
+   CareAxis — Shared JavaScript Utilities
    ============================================================ */
 
 const API_BASE = window.API_BASE_URL || '';
@@ -58,7 +58,7 @@ async function api(path, method = 'GET', body = null) {
     try {
         res = await fetch(API_BASE + path, opts);
     } catch (_networkErr) {
-        const err = new Error('Unable to connect to MediQueue. Check your network connection and try again.');
+        const err = new Error('Unable to connect to CareAxis. Check your network connection and try again.');
         err.isNetworkError = true;
         throw err;
     }
